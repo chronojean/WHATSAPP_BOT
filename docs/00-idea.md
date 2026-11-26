@@ -1,0 +1,59 @@
+# 00 · Idea (Concepción)
+
+## Problema
+
+Los pagos que llegan por WhatsApp —capturas de transferencia, comprobantes de efectivo, mensajes en grupo— se registran hoy a mano: alguien abre la captura, identifica al pagador, busca sus facturas y anota el pago. Es lento, se presta a error y no deja trazabilidad verificable. El jefe no puede revisar cada captura, así que los pagos se pierden, se anotan mal o se atoran esperando aclaraciones.
+
+## Usuarios
+
+- **Remitentes:** cualquiera, particular o negocio, en chat privado o de grupo. Envían capturas y reciben la marca y el ID de la operación. Nadie es de confianza por defecto (plan v9 §21).
+- **Jefe:** decide pendientes, overrides, sobrantes, aclaraciones post-OK y correcciones; ejecuta la reversión manualmente en el sistema (§8.6, §32–§33).
+- **Goduser:** una sola persona que configura APP y sistema (§23).
+- **Sistema externo:** dueño de facturación, saldos, tasas, estado de cuenta, reportes y contratos de endpoints (`System-9.md` §1–§2).
+
+## Valor y éxito
+
+Registrar pagos desde capturas sin trabajo manual. **Éxito de la v1: el 80 % de las capturas se registran sin intervención del jefe** (§22). Es una meta de arranque, revisable cuando haya datos reales.
+
+## Alcance
+
+**Dentro:**
+
+- Flujo de ráfaga, marcas en el chat, estados de confianza (Zero trust / Trust), reparto multi-factura y sobrante, aclaración de pagador, escalado y override — todo en la APP (Parte 1).
+- Registro de operaciones y efectivo con serial, tasas por moneda, estado de cuenta en una moneda, saldos de titular y reportes — todo en el sistema (`System-9.md` §1).
+- Panel operativo del jefe en la APP; panel de reportes y reversión manual en el sistema (§32–§33).
+- Endpoints consumidos por la APP, con contrato provisional v1 en paralelo hasta el plan técnico del sistema (§34).
+- Plugins instalables: A (serial de billete), B (lector de tasas del grupo) (Parte 3).
+
+**Fuera (versión 1):**
+
+- Reversión automática: es manual por el jefe en el sistema (§8.6).
+- Bloqueo por serial duplicado: solo se informa, nunca se bloquea (§23).
+- Conciliación bancaria: no se espera para marcar (§8.2).
+- Confianza en el remitente: nada se registra por confianza en quien escribe (§21).
+- Otras plataformas de mensajería: el canal es WhatsApp (§20).
+- Roles múltiples: un solo goduser (§23).
+- Lógica cruzada: ráfaga, marcas, trust y escalado no viven en el sistema (`System-9.md` §6); facturación, saldos y tasas no viven en la APP (`System-9.md` §1).
+
+## Principios y restricciones no negociables
+
+- **La única confirmación válida es el OK del sistema**; nada se marca sin OK de la API (§8.1).
+- El LLM solo propone; las reglas duras bloquean siempre; el motor valida y ejecuta (§4).
+- WhatsApp con **cuenta personal y librería no oficial**: el bloqueo del número es riesgo de proyecto aceptado; su mitigación se decide en la fase 2 (§20).
+- **Servidor de 4 GB sin GPU**, modelos gratuitos y locales; la comparación con OCR/Classify de RunOnWeb se resuelve con evidencia en el plan técnico (§25).
+- **Retención:** trazabilidad completa de capturas **1 año**, consultable **solo por el goduser**, con borrado automático al vencimiento (§30).
+- **Volumen:** `SUP-01` — más de 200 capturas/día es una *estimación* del cliente (el número exacto lo reserva el cliente; el flujo es alto y puede ser mayor). Es la base de los RNF de volumen de la fase 1 (§37).
+- La configuración (endpoints, umbrales, límites, contador) la edita el goduser, la misma persona para APP y sistema (§23).
+
+## Nivel de rigor
+
+estándar — motivo: pagos con datos sensibles y dos sistemas; se descarta Completo (STRIDE completo, runbook, DORA) por esfuerzo, manteniendo amenazas y pruebas en versión breve. La suite §11 con WhatsApp y API simulados es exigencia propia del proyecto (§36), no del nivel.
+
+## Preguntas abiertas
+
+- [ ] Ninguna bloqueante para la puerta 1. Cerradas el 25-nov-2026: retención → 1 año, solo goduser (§30); monedas y medios → varias monedas y todos los medios (§31); panel del jefe → split APP operativo / SYSTEM reportes (§32).
+- [ ] Los 13 pendientes técnicos (plan v9 §12 = 7, `System-9.md` §7 = 6) se resuelven en las fases 2, 3 y 4; no bloquean esta puerta.
+
+## Puerta 0
+
+- [x] Una persona ajena entiende qué se construye y para quién
