@@ -99,9 +99,9 @@ button.step:hover{border-color:var(--acc)}
 <script>
 const E = {
 proyecto: "Bot de pagos por WhatsApp",
-sub: "Planificación v9 · el estado canónico vive en docs/ESTADO.md; este tablero lo refleja",
+sub: "Planificación v10 · el estado canónico vive en docs/ESTADO.md; este tablero lo refleja",
 nivel: "Estándar (confirmado 25 nov 2026)",
-actualizado: "25 nov 2026",
+actualizado: "26 nov 2026",
 parteActual: 0,
 partes: [
  {clave:"bot", nombre:"Bot (APP)", faseActual:1,
@@ -109,9 +109,9 @@ partes: [
   puertaTitulo: "Puerta 1 · Requisitos 🔒 — Bot (APP)",
   puerta: [
    [0,"RF y RNF con ID, verificables y priorizados → docs/01-requisitos.md"],
-   [0,"Criterios dado/cuando/entonces por requisito (incluye las 17 filas de §11)"],
-   [0,"RNF de volumen (SUP-01: >200 capturas/día estimado), retención 1 año solo goduser, tiempos y costo"],
-   [0,"Multi-moneda y todos los medios cubiertos (§31); panel operativo y suite §11 como requisitos"],
+   [0,"Criterios dado/cuando/entonces por requisito (17 filas de §11 + CA-18–CA-24)"],
+   [0,"RNF de volumen (SUP-01: >200 capturas/día estimado), retención 1 año solo goduser, tiempos y costo; SUP-02 registrado"],
+   [0,"COP/USD/VES y catálogo configurable de medios (§31, §43); plugin C (§38–45); panel operativo y suite (§36, §45)"],
    [0,"Cero preguntas abiertas bloqueantes"],
    [0,"Aprobación humana para pasar a la fase 2 (🔒)"]
   ]},
@@ -120,8 +120,8 @@ partes: [
   puertaTitulo: "Puerta 1 · Requisitos 🔒 — System",
   puerta: [
    [0,"RF y RNF del sistema con ID → docs/01-requisitos.md (sección del sistema)"],
-   [0,"Contratos de intención de System-9 §2 convertidos en requisitos (borrador v1, §34)"],
-   [0,"Multi-moneda/multi-medio, reportes y reversión cubiertos (System-9 §9)"],
+   [0,"Contratos de intención de System-10 §2 (incluidos los del plugin C, §10) convertidos en requisitos (borrador v1, §34)"],
+   [0,"Multi-moneda/multi-medio, reportes, reversión y cambio de divisas cubiertos (System-10 §9–§10)"],
    [0,"RNF de persistencia, respaldo y retención 1 año con SUP-01 (>200 capturas/día estimado)"],
    [0,"Cero preguntas abiertas bloqueantes"],
    [0,"Aprobación humana para pasar a la fase 2 (🔒)"]
@@ -129,8 +129,10 @@ partes: [
 ],
 preguntas: [
  ["¿Qué se guarda de las capturas y por cuánto tiempo (retención, borrado, quién puede verlas)?","Cerrada (25 nov 2026): trazabilidad completa —captura, mensaje, extracción, decisión e IDs—, 1 año, solo goduser, borrado automático (§30)."],
- ["¿Qué monedas y medios de pago entran en la v1?","Cerrada (25 nov 2026): varias monedas y todos los medios desde la v1 (§31)."],
- ["¿El panel del jefe va en la APP o dentro del sistema externo?","Cerrada (25 nov 2026): split — operativo en la APP, reportes y reversión en el sistema (§32)."]
+ ["¿Qué monedas y medios de pago entran en la v1?","Cerrada (26 nov 2026): COP, USD y VES en digital y efectivo, con catálogo configurable de medios y campos por medio (§31, concreto en §43)."],
+ ["¿El panel del jefe va en la APP o dentro del sistema externo?","Cerrada (25 nov 2026): split — operativo en la APP, reportes y reversión en el sistema (§32)."],
+ ["¿Qué hace el bot con los comprobantes que envía el propio negocio (mensajes salientes)?","Cerrada (26 nov 2026): solo dentro del plugin de divisas — el negocio entregó dinero, así que el comprobante es la pierna de salida de una operación de cambio (§38, §41)."],
+ ["¿La moneda que el negocio entrega se registra o basta con la factura?","Cerrada (26 nov 2026): se registra. Las dos piernas (ingreso y gasto) entran a la contabilidad, enlazadas al mismo ID, para estados de cuenta y reportes (§39)."]
 ],
 alternativas: [
  ["<b>Arranque en modo sombra:</b> las primeras semanas el bot solo propone y el jefe decide (Zero trust puro) y se mide cuánto coincide con el jefe; Trust se activa por tipo de operación cuando la coincidencia sea alta. No cambia tu plan, solo el despliegue.","<span class='res'>Adoptada → §35: decisión de despliegue en las fases 5 y 8.</span>"],
@@ -138,13 +140,14 @@ alternativas: [
  ["<b>Panel del jefe dentro del sistema externo:</b> un solo lugar para decidir y revertir.","<span class='res'>Resuelta → §32: split — panel operativo en la APP (pendientes, overrides, sobrantes, escalados) y panel de reportes con la reversión en el sistema.</span>"]
 ],
 docs: [
- ["plan-bot-pagos-whatsapp-9.md","APP v9: plan cerrado (Parte 1) + directivas + plugins + decisiones v8 (§19–26) + Parte 5 (§27–37)","0, 1 y 4"],
- ["System-9.md","Sistema v9: responsabilidades, 5 endpoints (TBD), persistencia, 6 pendientes + §8 y §9 decisiones","1, 3 y 4"],
+ ["plan-bot-pagos-whatsapp-10.md","APP v10: plan cerrado (Parte 1) + directivas + plugins + decisiones v8 (§19–26) + Parte 5 (§27–37) + Parte 6 plugin C (§38–45)","0, 1 y 4"],
+ ["System-10.md","Sistema v10: responsabilidades, 8 endpoints (TBD), persistencia, 10 pendientes + §8–§10 decisiones (incluye compra/venta de divisas)","1, 3 y 4"],
  ["ESTADO.md","Fuente canónica del estado: fase por parte, puertas, decisiones, siguiente paso","todas"],
- ["00-idea.md","Entregable de fase 0: problema, usuarios, alcance, restricciones, SUP-01 y nivel","0"],
+ ["00-idea.md","Entregable de fase 0: problema, usuarios, alcance (incluye plugin C), restricciones, SUP-01/02 y nivel","0"],
+ ["01-requisitos.md","Entregable de fase 1: RF/RNF/RIA con criterios y puerta 1 🔒","1"],
  ["AGENTS.md","Entrada de los agentes: leer docs/ESTADO.md antes de trabajar","—"],
- ["README.md","Frontera APP / Plugins / Sistema, contrato y decisiones v9","0"],
- ["archive/","v1–v8 del plan del bot y System-7/8 (histórico)","—"],
+ ["README.md","Frontera APP / Plugins / Sistema, contrato y decisiones v9–v10","0"],
+ ["archive/","v1–v9 del plan del bot y System-7/8/9 (histórico)","—"],
  ["Imagen","Diagrama 1: WhatsApp ↔ aplicación (4 módulos + BD propia) ↔ API externa","4"],
  ["tablero-flujo-bot-pagos-whatsapp.html","Vista del estado (este archivo): se refleja desde docs/ESTADO.md","todas"]
 ],
@@ -159,9 +162,14 @@ bitacora: [
  [1,"Decisiones: panel split APP/SYSTEM, reversión sin enlace, retención 1 año solo goduser, multi-moneda y todos los medios, contratos en paralelo con borrador v1, modo sombra, §11 como suite de 17"],
  [1,"Correcciones de consistencia: refs rotas a APP.md → plan-9, 6 pendientes del sistema, fases 2-3-4 en el pie, guía de fase 0, enlaces a ESTADO / 00-idea / AGENTS"],
  [1,"Skill movida a .agents/skills/flujo-proyecto (ruta de descubrimiento); binarios .rar y .skill fuera del repo"],
- [0,"Fase 1 en curso: redactar docs/01-requisitos.md (RF/RNF) — al cerrar requiere aprobación 🔒"]
+ [0,"Fase 1 en curso: redactar docs/01-requisitos.md (RF/RNF) — al cerrar requiere aprobación 🔒"],
+ [1,"v9 archivada; creados plan-bot-pagos-whatsapp-10.md (Parte 6, §38–45) y System-10.md (§10) con el plugin C de compra/venta de divisas"],
+ [1,"Alcance ampliado: dos piernas en la contabilidad (ingreso y gasto al mismo ID de operación), tasa efectiva con margen por cliente, cuenta destino desde el mensaje del cliente, timeout con lista de cuentas sugeridas, cancelación y facturación por confianza (SUP-02)"],
+ [1,"Monedas concretas COP/USD/VES (digital y efectivo) y catálogo configurable de medios (§43); lo de la concepción queda provisional hasta la fase técnica"],
+ [1,"Fase 0 reverificada en docs/ESTADO.md: plugin C entendido como provisional; pendientes técnicos ahora 17 (7 de la APP + 10 del sistema)"],
+ [1,"docs/01-requisitos.md redactado: RF-BOT-01–24, RF-SYS-01–15, RNF, RIA y CA-01–24 — puerta 1 🔒 pendiente de aprobación"]
 ],
-pie: "13 pendientes técnicos heredados (7 de la APP, 6 del sistema) → se resuelven en las fases 2, 3 y 4. Preguntas abiertas: 0. Fase 1 🔒 en curso para ambas partes."
+pie: "17 pendientes técnicos (7 de la APP, 10 del sistema) → se resuelven en las fases 2, 3 y 4 (4 de ellos son del plugin C, a debatir en la fase técnica). Preguntas bloqueantes: 0 (4 no bloqueantes → fase 3). Fase 1 🔒 en curso para ambas partes."
 };
 
 /* GUÍA PARA QUIEN ACTUALICE ESTE TABLERO (agente o persona):

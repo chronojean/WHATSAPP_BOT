@@ -4,14 +4,14 @@
 - **Nivel de rigor:** estándar — motivo: pagos con datos sensibles y dos sistemas; sin STRIDE completo, runbook ni DORA (plan v9 §29)
 - **Fase actual:** 1 · Requisitos 🔒 (ambas partes)
 - **Incremento actual:** aún no aplica
-- **Última actualización:** 2026-11-25
+- **Última actualización:** 2026-11-26
 
 ## Estado por parte
 
 | Parte | Documento | Fase | Nota |
 |---|---|---|---|
-| Bot (APP) | `plan-bot-pagos-whatsapp-9.md` | 1 · Requisitos 🔒 | Plan general cerrado (Parte 1); faltan RF/RNF y criterios de aceptación |
-| Sistema (System) | `System-9.md` | 1 · Requisitos 🔒 | Endpoints TBD: los contratos se cierran en la fase 3, con borrador v1 en paralelo (§34) |
+| Bot (APP) | `plan-bot-pagos-whatsapp-10.md` | 1 · Requisitos 🔒 | v10 con Parte 6 (plugin C); requisitos redactados en `01-requisitos.md`, falta aprobación |
+| Sistema (System) | `System-10.md` | 1 · Requisitos 🔒 | v10 con §10 (compra/venta de divisas); 8 endpoints TBD: los contratos se cierran en la fase 3, con borrador v1 en paralelo (§34) |
 
 ## Convención de documentos (dos partes, un solo docs/)
 
@@ -24,7 +24,7 @@
 
 | # | Fase | Estado | Aprobada por / evidencia |
 |---|---|---|---|
-| 0 | Concepción | superada | 2026-11-25 · `docs/00-idea.md` completo, `SUP-01` registrado, nivel estándar confirmado |
+| 0 | Concepción | superada | 2026-11-25 · `docs/00-idea.md` completo, `SUP-01` registrado, nivel estándar confirmado · **reabierta y reverificada 2026-11-26** por la ampliación de alcance (plugin C, `SUP-02`, monedas COP/USD/VES) |
 | 1 | Requisitos 🔒 | en curso | — |
 | 2 | Riesgos y viabilidad | pendiente | |
 | 3 | Plan técnico 🔒 | pendiente | |
@@ -40,7 +40,7 @@ Estados: pendiente · en curso · superada · reabierta.
 Las fases 6–9 se reabren en cada incremento; la fila resume el incremento actual y la evidencia vive en `07-verificacion.md`.
 La fase 0 no es 🔒 y se cerró el 2026-11-25; la puerta 1 exige aprobación humana antes de pasar a la fase 2.
 
-## Decisiones (plan v9 Parte 5 y `System-9.md` §9 — 25-nov-2026)
+## Decisiones (plan v9/v10 Partes 5–6 y `System-10.md` §9–§10 — 25 y 26-nov-2026)
 
 Registro formal en `docs/adr/`: **ADR-001** estado canónico · **ADR-002** panel en split · **ADR-003** reversión sin enlace · **ADR-004** contratos con borrador v1 en paralelo · **ADR-005** suite §11 automatizada · **ADR-006** nivel estándar.
 
@@ -48,29 +48,32 @@ Registro formal en `docs/adr/`: **ADR-001** estado canónico · **ADR-002** pane
 2. Un solo tablero con una pista de fase por parte: bot y sistema (§28).
 3. Nivel de rigor: estándar (§29).
 4. Retención: trazabilidad completa 1 año, solo goduser (§30).
-5. Monedas y medios de la v1: varias monedas y todos los medios (§31).
+5. Monedas y medios de la v1: **COP, USD y VES** (digital y efectivo) + **catálogo configurable de medios** con campos por medio (§31, concreto en v10 §43).
 6. Panel del jefe: operativo en la APP, reportes y reversión en el sistema (§32).
 7. Reversión: se decide en la APP, se ejecuta en el sistema, sin enlace entre paneles (§33).
 8. Contratos: avance en paralelo con borrador v1 provisional (§34).
 9. Arranque en modo sombra: Zero trust puro midiendo coincidencia antes de activar Trust (§35).
-10. Tabla §11 = suite de aceptación automatizada de 17 escenarios (§36).
+10. Tabla §11 = suite de aceptación automatizada; con la v10 son **24 casos** (§36, v10 §45).
+11. **Plugin C (v10 §38–§39):** compra/venta de divisas en **dos piernas** — ingreso y gasto **ambos a la contabilidad**, enlazados al mismo ID de operación, visibles en estados de cuenta y reportes; puede iniciarlo el cliente o el negocio.
+12. **Tasa efectiva (v10 §40):** tasa del grupo (compra/venta por moneda) **± margen del cliente** por moneda y lado; la casa de cambio compra barato y vende caro; convención exacta → fase técnica.
+13. **Cuenta destino y cancelación (v10 §41):** sale del mensaje del cliente (Nequi = cuenta y contacto separados); sin cuenta → espera + pregunta + timeout configurable → escala con lista de cuentas sugeridas; cancelación antes del registro = sin operación; mensajes salientes solo dentro del plugin.
+14. **Facturación y confianza (v10 §42):** en Trust el bot **solicita la factura** (contrato nuevo, sistema dueño); en Zero trust escala; el pago posterior entra por §5.1; confianza por cliente decidida por el jefe con reporte de **cuentas por cobrar**.
+15. **Principio (v10 Parte 6):** lo propuesto en la concepción es **provisional hasta consolidarse en la parte técnica** (fases 3 y 4).
 - `SUP-01`: más de 200 capturas/día, estimación del cliente (§37).
+- `SUP-02`: en un cambio, entrada primero y salida después; invertido o simultáneo → escala al jefe (v10 §39).
 
 ## Preguntas abiertas
 
-- [ ] Ninguna bloqueante. Verificar al redactar `01-requisitos.md` que no aparezcan nuevas.
-- [ ] 13 pendientes técnicos (plan v9 §12 = 7, `System-9.md` §7 = 6) → fases 2, 3 y 4.
+- [ ] **Cero bloqueantes.** Verificadas al redactar `01-requisitos.md`.
+- [ ] 4 no bloqueantes → fase 3: convención de cotización y fórmula del margen por lado; fórmula de consolidación de las dos piernas sin doble valor; tratamiento contable de la compra de divisas por el negocio; catálogo real de bancos y campos por medio (más el software para leer mensajes salientes, v10 §44).
+- [ ] **17 pendientes técnicos** (plan v10 §12 = 7, `System-10.md` §7 = 10; 4 son del plugin C) → fases 2, 3 y 4.
 
 ## Bitácora de cambios hacia atrás
 
 | Fecha | Fase reabierta | Motivo | Documentos corregidos | Puertas reverificadas |
 |---|---|---|---|---|
+| 2026-11-26 | 0 · Concepción | Ampliación de alcance: plugin C de compra/venta de divisas (dos piernas a la contabilidad), `SUP-02` y monedas/medios concretos (COP/USD/VES + catálogo) | `00-idea.md`, plan v10 (Parte 6), `System-10.md` (§10), `README.md`, tablero | 0 (no es 🔒) — reverificada 2026-11-26; 1 en curso |
 
 ## Siguiente paso
 
-**Fase 1 en curso — redactar `docs/01-requisitos.md`**, con dos secciones (`## Bot (APP)` y `## System`, según la convención de arriba):
-
-- **Bot (APP):** RF de ráfaga (§1–§2), marcas (§3), trust (§4), reparto y sobrante (§5), aclaración de pagador (§6), efectivo (§7), trazabilidad (§8), escalado y override (§9), resultados mixtos (§10), panel operativo (§32), estricto/flexible por campo (§14) y flujo de caja (§15). Cada RF con criterio Dado / Cuando / Entonces apoyado en su fila de §11.
-- **System:** RF de operaciones, efectivo con serial, tasas, estado de cuenta, saldo del titular, consulta de facturas, reportes y reversión (`System-9.md` §1–§2 y §9).
-- **Común:** RNF de retención 1 año solo goduser (§30), volumen con `SUP-01`, tiempos del contador de 5 minutos, costo en servidor de 4 GB (§25) y respaldo del sistema.
-- Priorizar (debe / debería / podría), cero preguntas bloqueantes y **someter la puerta 🔒 a aprobación** antes de la fase 2.
+**Fase 1: someter la puerta 1 🔒** — `docs/01-requisitos.md` está redactado (RF-BOT-01–24, RF-SYS-01–15, RNF-01–10, RIA-01–04, CA-01–24) con prioridades y trazabilidad sin huecos. Falta **tu aprobación** para pasar a la fase 2. Al aprobar, confirma también la prioridad del plugin C (hoy **podría**, por la regla acordada: núcleo debe / reportes debería / plugins podría).

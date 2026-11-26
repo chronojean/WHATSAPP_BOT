@@ -4,8 +4,8 @@ Instrucciones para los agentes que trabajen en este repositorio.
 
 Este repositorio contiene **dos softwares separados** que se comunican por API:
 
-- `docs/plan-bot-pagos-whatsapp-9.md` — la APP (bot de WhatsApp): flujo, marcas, trust, panel operativo.
-- `docs/System-9.md` — el sistema externo de facturación y pagos: endpoints, persistencia, reportes.
+- `docs/plan-bot-pagos-whatsapp-10.md` — la APP (bot de WhatsApp): flujo, marcas, trust, panel operativo.
+- `docs/System-10.md` — el sistema externo de facturación y pagos: endpoints, persistencia, reportes.
 - Índice: `docs/README.md`. Vista del estado: `tablero-flujo-bot-pagos-whatsapp.html`.
 
 <!-- flujo-proyecto:inicio -->
