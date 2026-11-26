@@ -13,6 +13,13 @@
 | Bot (APP) | `plan-bot-pagos-whatsapp-9.md` | 1 · Requisitos 🔒 | Plan general cerrado (Parte 1); faltan RF/RNF y criterios de aceptación |
 | Sistema (System) | `System-9.md` | 1 · Requisitos 🔒 | Endpoints TBD: los contratos se cierran en la fase 3, con borrador v1 en paralelo (§34) |
 
+## Convención de documentos (dos partes, un solo docs/)
+
+- Los entregables por fase son **un archivo único** (`01-requisitos.md`, `04-arquitectura.md`, …) con **dos secciones**: `## Bot (APP)` y `## System`.
+- Lo exclusivo de una parte va en su sección; lo que comparten (contratos, requisitos comunes) en una sección `## Común` del mismo archivo.
+- La tabla "Estado por parte" manda sobre el avance; el archivo por fase recoge las dos.
+- Los ADR viven en `docs/adr/` con el formato de `0000-plantilla.md` y se referencian en la lista de decisiones de abajo.
+
 ## Puertas
 
 | # | Fase | Estado | Aprobada por / evidencia |
@@ -35,7 +42,9 @@ La fase 0 no es 🔒 y se cerró el 2026-11-25; la puerta 1 exige aprobación hu
 
 ## Decisiones (plan v9 Parte 5 y `System-9.md` §9 — 25-nov-2026)
 
-1. Fuente de estado: `docs/ESTADO.md` es canónico; el tablero HTML es su vista (§27).
+Registro formal en `docs/adr/`: **ADR-001** estado canónico · **ADR-002** panel en split · **ADR-003** reversión sin enlace · **ADR-004** contratos con borrador v1 en paralelo · **ADR-005** suite §11 automatizada · **ADR-006** nivel estándar.
+
+1. Fuente de estado: `docs/ESTADO.md` es canónico; el tablero HTML es su vista (§27, ADR-001).
 2. Un solo tablero con una pista de fase por parte: bot y sistema (§28).
 3. Nivel de rigor: estándar (§29).
 4. Retención: trazabilidad completa 1 año, solo goduser (§30).
@@ -59,4 +68,9 @@ La fase 0 no es 🔒 y se cerró el 2026-11-25; la puerta 1 exige aprobación hu
 
 ## Siguiente paso
 
-Fase 1: redactar `docs/01-requisitos.md` (RF/RNF con criterios dado/cuando/entonces — incluidos retención 1 año, multi-moneda y todos los medios, volumen `SUP-01` y suite §11) y someter la puerta 🔒 a aprobación.
+**Fase 1 en curso — redactar `docs/01-requisitos.md`**, con dos secciones (`## Bot (APP)` y `## System`, según la convención de arriba):
+
+- **Bot (APP):** RF de ráfaga (§1–§2), marcas (§3), trust (§4), reparto y sobrante (§5), aclaración de pagador (§6), efectivo (§7), trazabilidad (§8), escalado y override (§9), resultados mixtos (§10), panel operativo (§32), estricto/flexible por campo (§14) y flujo de caja (§15). Cada RF con criterio Dado / Cuando / Entonces apoyado en su fila de §11.
+- **System:** RF de operaciones, efectivo con serial, tasas, estado de cuenta, saldo del titular, consulta de facturas, reportes y reversión (`System-9.md` §1–§2 y §9).
+- **Común:** RNF de retención 1 año solo goduser (§30), volumen con `SUP-01`, tiempos del contador de 5 minutos, costo en servidor de 4 GB (§25) y respaldo del sistema.
+- Priorizar (debe / debería / podría), cero preguntas bloqueantes y **someter la puerta 🔒 a aprobación** antes de la fase 2.
