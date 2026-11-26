@@ -43,6 +43,7 @@ Los contratos son propiedad del sistema. La APP los declara y consume desde su J
 | `GET /tasas/{moneda}`       | **TBD** | Consulta de tasa vigente.                                     | Opcional; para mostrar tasa al bot si se requiere. Añade la **tasa efectiva por cliente** (grupo ± margen) cuando aplique (§10).  |
 | `POST /facturas`            | **TBD** | **Emisión de factura** a solicitud de la APP (plugin de divisas, modo Trust). | Contrato nuevo de la v10 (§10); el sistema es dueño de la facturación.              |
 | `GET /clientes`             | **TBD** | Consulta/actualización de clientes: WhatsApp, cuentas por moneda, confianza y márgenes. | Soporta confianza por cliente y tasa efectiva (§10).                          |
+| `POST /clientes`            | **TBD** | **Alta de cliente** solicitada por la APP (plugin de divisas, modo Trust). | En Zero trust el jefe lo registra manualmente (§10.1).                        |
 | `GET /cuentas-sugeridas`    | **TBD** | Lista de **cuentas destino sugeridas** por moneda.           | Ordenadas por frecuencia o recencia de uso; la usa el bot al escalar por cuenta faltante (§10). |
 
 **Notas de contrato:**
@@ -140,13 +141,13 @@ Complementan §8; no reabren el plan de la APP (plan v10, Parte 1). Detalle en p
 
 Decisiones que afectan al sistema por el alcance nuevo del plugin C (plan v10 Parte 6). **No reabren** las decisiones de §8–§9; si algo parece contradecirlas, manda la Parte 1 del plan de la APP. **Provisionales hasta la fase técnica** (plan v10, preámbulo de la Parte 6).
 
-1. **Clientes:** el sistema guarda por cliente su **WhatsApp**, sus **cuentas por moneda** (destinos que ya ha usado), su **atributo de confianza** (lo fija el jefe, configurable) y su **margen por moneda y lado** (compra / venta). Expone `GET /clientes` (TBD).
+1. **Clientes:** el sistema guarda por cliente su **WhatsApp**, sus **cuentas por moneda** (destinos que ya ha usado), su **atributo de confianza** (lo fija el jefe, configurable) y su **margen por moneda y lado** (compra / venta). Expone `GET /clientes` y `POST /clientes` (TBD). En **Trust** la APP da de alta al cliente con `POST /clientes` **antes** de registrar una operación si falta; en **Zero trust** lo registra manualmente el jefe (RF-BOT-26).
 2. **Tasa efectiva:** tasa más reciente del grupo **± margen del cliente** por moneda y lado; la casa de cambio **compra barato y vende caro**. La convención exacta por lado y la fórmula son **pendiente técnico** (§7.7); el sistema la expone junto a `GET /tasas/{moneda}` (TBD).
-3. **Emisión de facturas:** contrato nuevo `POST /facturas` (TBD): en **Trust** el bot la solicita y el sistema la crea; en **Zero trust** el cambio se escala al jefe antes. La facturación **sigue siendo del sistema** (§1).
-4. **Operación de cambio con dos transacciones:** el sistema persiste la operación con **entrada y salida** enlazadas al **mismo ID**; la salida queda registrada como **gasto** o **pago de operación** (configurable) de la operación.
+3. **Emisión de facturas:** contrato nuevo `POST /facturas` (TBD): en **Trust** el bot la solicita y el sistema la crea; en **Zero trust** el cambio se escala al jefe antes. La facturación **sigue siendo del sistema** (§1). Si llega un **pago sin factura emitida**, la APP escala al jefe: el sistema **no aplica pagos a ciegas**.
+4. **Operación de cambio con dos transacciones:** el sistema persiste la operación con **entrada y salida** enlazadas al **mismo ID**; la salida queda registrada como **gasto** o **pago de operación** (configurable) de la operación. La operación **se cierra con ambas piernas registradas**; la factura sigue su ciclo por separado.
 5. **Las dos piernas entran a estados de cuenta y reportes:** el ingreso y el egreso son movimientos reales, cada uno en su moneda. La **consolidación a la moneda de visualización** los muestra **sin contar el valor dos veces**; la fórmula es **pendiente técnico** (§7.8). `SUP-02`: si el orden llega invertido, la APP escala al jefe.
 6. **Cuentas por cobrar:** reporte de facturas sin pagar de clientes con confianza, visible en el panel de reportes.
 7. **Sugerencia de cuentas destino:** `GET /cuentas-sugeridas` (TBD), por moneda, ordenadas por **frecuencia o recencia** de uso; la consume el bot cuando falta la cuenta destino y escala al jefe.
 8. **Tratamiento contable de la compra de divisas** (dirección en que el negocio compra): **pendiente técnico** (§7.9).
-9. **Límites:** el sistema soporta **límites por operación y por día por moneda** para contener egresos (los define y controla la configuración del goduser; su evaluación es de la APP).
+9. **Límites:** el sistema soporta **límites por operación y por día por moneda** para contener egresos (los define y controla la configuración del goduser; su evaluación es de la APP — RF-BOT-25: al exceder, escala al jefe).
 10. **Reportes:** el panel de reportes añade las **operaciones de cambio** con sus dos piernas, el gasto asociado y su **ID de operación**.

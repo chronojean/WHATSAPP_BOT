@@ -5,7 +5,7 @@
 - **Fuentes:** `plan-bot-pagos-whatsapp-10.md` (Partes 1–6) y `System-10.md` (§1–§10).
 - **Fecha:** 2026-11-26 · **Estado:** borrador para la puerta 1 🔒.
 - **Prioridades:** **debe** = obligatorio para la v1 · **debería** = se espera en la v1, admite recorte solo con acuerdo · **podría** = solo si hay margen.
-- Los **plugins** (A, B y C) quedan en **podría** por la regla acordada (núcleo = debe, reportes = debería, plugins = podría); subir el plugin C a **debe** es una decisión que puede tomarse al aprobar esta puerta.
+- **Regla de prioridades (fase 1, confirmada el 26-nov-2026):** **núcleo y plugin C = debe** · **reportes = debería** · **plugins A y B = podría**.
 - Cada RF indica su **fuente** (§) y su **criterio** (CA de la suite o Dado / Cuando / Entonces propio): **sin huecos de trazabilidad**.
 
 ## Bot (APP)
@@ -33,11 +33,13 @@
 | RF-BOT-17 | **Catálogo configurable de medios**: medios personalizados con sus campos por medio (cédula y teléfono opcionales) | §43 | debe | CA-18 |
 | RF-BOT-18 | Extracción por método con origen por defecto (transacción ← captura, cuenta destino ← mensaje, teléfono ← contacto de WhatsApp); faltantes: estricto rechaza / flexible pregunta | §41, §43 | debe | CA-19, CA-20 |
 | RF-BOT-19 | Plugins A (serial de billete) y B (lector de tasas del grupo) | Parte 3 | podría | Dado el plugin instalado, cuando llega su disparador (efectivo con serial / tasa publicada), entonces extrae y envía al sistema sin decidir reglas de duplicado |
-| RF-BOT-20 | **Plugin C:** operación de cambio con **dos piernas y dos partes**, iniciada por el cliente o por el negocio | §38 | podría | Dado un cliente (o el negocio) que pide un cambio, cuando se inicia, entonces se arma la operación con entrada y salida identificadas y enlazadas |
-| RF-BOT-21 | **Plugin C:** monto y **cuenta destino** extraídos del mensaje de compra; Nequi como cuenta separada del contacto | §41 | podría | CA-21 |
-| RF-BOT-22 | **Plugin C:** timeout configurable sin cuenta destino → escala al jefe con **lista de cuentas sugeridas** (frecuencia/recencia) | §41 | podría | CA-22 |
-| RF-BOT-23 | **Plugin C:** cancelación de la compra antes del registro → ráfaga anulada **sin operación** | §41 | podría | CA-23 |
-| RF-BOT-24 | **Plugin C:** en Trust el bot **solicita la factura** y cierra el flujo; en Zero trust escala al jefe | §42 | podría | CA-24 |
+| RF-BOT-20 | **Plugin C:** operación de cambio con **dos piernas y dos partes**, iniciada por el cliente o por el negocio | §38 | debe | CA-26 (inicio por el negocio); el inicio por el cliente se cubre en CA-21–CA-25 |
+| RF-BOT-21 | **Plugin C:** monto y **cuenta destino** extraídos del mensaje de compra; Nequi como cuenta separada del contacto | §41 | debe | CA-21 |
+| RF-BOT-22 | **Plugin C:** timeout configurable sin cuenta destino → escala al jefe con **lista de cuentas sugeridas** (frecuencia/recencia) | §41 | debe | CA-22 |
+| RF-BOT-23 | **Plugin C:** cancelación de la compra antes del registro → ráfaga anulada **sin operación** | §41 | debe | CA-23 |
+| RF-BOT-24 | **Plugin C:** en Trust el bot **solicita la factura** y cierra el flujo; en Zero trust escala al jefe | §42 | debe | CA-24, CA-25 |
+| RF-BOT-25 | **Plugin C:** **límites de egreso** por operación y por día por moneda; al exceder, no procede y escala al jefe | §44, System §10.9 | debe | CA-28 |
+| RF-BOT-26 | **Plugin C:** cliente sin registrar: en Trust el bot **pide los datos faltantes y da de alta al cliente por endpoint antes de registrar**; en Zero trust escala al jefe (autoriza el alta o la registra manualmente) | §42, System §10.1 | debe | CA-27 |
 
 ### Requisitos de IA (OCR / LLM)
 
@@ -63,12 +65,12 @@
 | RF-SYS-07 | **Multi-moneda (COP, USD, VES) y multi-medio** (digital y efectivo) en operaciones, facturas y abonos | System §9.3, plan §43 | debe | Dado un movimiento en cualquier moneda o medio habilitado, cuando se registra, entonces se persiste con su moneda y medio y entra a la consolidación |
 | RF-SYS-08 | Panel de **reportes**: estado de cuenta, historial, duplicados de serial, tasas, cambios de divisas y cuentas por cobrar | System §9.1, §10.6, §10.10 | debería | Dado el jefe en el panel, cuando lo abre, entonces ve esos reportes con el ID de operación de cada cambio |
 | RF-SYS-09 | **Reversión manual** por el jefe, registrada; la API del bot nunca revierte | System §4, §8.6, §9.2 | debe | Dado el jefe que revierte en el sistema, cuando lo ejecuta, entonces queda registrada la reversión; no existe endpoint de reversión para la APP |
-| RF-SYS-10 | **Clientes**: WhatsApp, cuentas por moneda, atributo de confianza (lo fija el jefe) y **margen por moneda y lado** | System §10.1 | podría | Dado un cliente con margen configurado, cuando se consulta su tasa, entonces su margen se aplica por moneda y lado |
-| RF-SYS-11 | **Emisión de facturas** por contrato (`POST /facturas`, TBD) a solicitud de la APP en Trust | System §10.3 | podría | CA-24 (con RF-BOT-24) |
-| RF-SYS-12 | **Operación de cambio con dos transacciones** enlazadas al mismo ID; la salida queda como gasto o pago de operación | System §10.4–§10.5 | podría | CA-24; Dado un cambio, cuando se registran sus dos piernas, entonces ambas aparecen en estados de cuenta y reportes sin contar el valor dos veces |
-| RF-SYS-13 | **Gastos** por operación y **cuentas por cobrar** visibles en reportes | System §10.6, §10.10 | podría | Dado un gasto o una factura sin pagar de un cliente con confianza, cuando se consulta el reporte, entonces aparecen con su ID de operación |
-| RF-SYS-14 | **Sugerencia de cuentas destino** por moneda, ordenadas por frecuencia o recencia de uso | System §10.7 | podría | CA-22 (con RF-BOT-22) |
-| RF-SYS-15 | **Tasa efectiva** por cliente (tasa del grupo ± margen) expuesta junto a la consulta de tasas | System §10.2 | podría | Dado un cliente con margen, cuando se consulta la tasa de una moneda y lado, entonces devuelve la tasa del grupo ± margen (fórmula exacta: pendiente de fase 3) |
+| RF-SYS-10 | **Clientes**: WhatsApp, cuentas por moneda, atributo de confianza (lo fija el jefe) y **margen por moneda y lado**; alta desde la APP en Trust o manual por el jefe | System §10.1 | debe | CA-27; Dado un cliente con margen configurado, cuando se consulta su tasa, entonces su margen se aplica por moneda y lado |
+| RF-SYS-11 | **Emisión de facturas** por contrato (`POST /facturas`, TBD) a solicitud de la APP en Trust | System §10.3 | debe | CA-24 (con RF-BOT-24) |
+| RF-SYS-12 | **Operación de cambio con dos transacciones** enlazadas al mismo ID; se cierra con ambas piernas registradas; la salida queda como gasto o pago de operación | System §10.4–§10.5 | debe | CA-24; Dado un cambio, cuando se registran sus dos piernas, entonces la operación se cierra y ambas aparecen en estados de cuenta y reportes sin contar el valor dos veces |
+| RF-SYS-13 | **Gastos** por operación y **cuentas por cobrar** visibles en reportes | System §10.6, §10.10 | debe | Dado un gasto o una factura sin pagar de un cliente con confianza, cuando se consulta el reporte, entonces aparecen con su ID de operación |
+| RF-SYS-14 | **Sugerencia de cuentas destino** por moneda, ordenadas por frecuencia o recencia de uso | System §10.7 | debe | CA-22 (con RF-BOT-22) |
+| RF-SYS-15 | **Tasa efectiva** por cliente (tasa del grupo ± margen) expuesta junto a la consulta de tasas | System §10.2 | debe | Dado un cliente con margen, cuando se consulta la tasa de una moneda y lado, entonces devuelve la tasa del grupo ± margen (fórmula exacta: pendiente de fase 3) |
 
 ## Común
 
@@ -83,13 +85,13 @@
 | RNF-05 | seguridad | Secretos fuera del código, sesión de WhatsApp protegida y revisión **OWASP Top 10:2025** en la fase 2 | debe |
 | RNF-06 | accesibilidad | Panel del jefe **WCAG 2.2 AA** | debería |
 | RNF-07 | costo | Servidor de **4 GB sin GPU** con modelos gratuitos y locales | debe |
-| RNF-08 | verificación | WhatsApp y API simulados + **suite automatizada de 24 casos** (17 filas de §11 + CA-18–CA-24) que corre en cada cambio | debe |
+| RNF-08 | verificación | WhatsApp y API simulados + **suite automatizada de 28 casos** (17 filas de §11 + CA-18–CA-28) que corre en cada cambio | debe |
 | RNF-09 | idioma | Interfaz, mensajes y respuestas del bot en **español** | debe |
 | RNF-10 | compatibilidad | Contratos de endpoints **versionados** (borrador v1 → definitivo) con cambios avisados (ADR-004) | debe |
 
 ### Criterios de aceptación (suite)
 
-CA-01–CA-17 = las 17 filas de §11 del plan; CA-18–CA-20 = catálogo y campos; CA-21–CA-24 = plugin C. Todos en Dado / Cuando / Entonces y automatizados antes de cerrar cada incremento (ADR-005, §45).
+CA-01–CA-17 = las 17 filas de §11 del plan; CA-18–CA-20 = catálogo y campos; CA-21–CA-28 = plugin C (núcleo, Zero trust, inicio por el negocio, alta de cliente y límites). Todos en Dado / Cuando / Entonces y automatizados antes de cerrar cada incremento (ADR-005, §45).
 
 | ID | Dado | Cuando | Entonces |
 |---|---|---|---|
@@ -117,6 +119,10 @@ CA-01–CA-17 = las 17 filas de §11 del plan; CA-18–CA-20 = catálogo y campo
 | CA-22 | Un cambio sin cuenta destino | se pregunta y vence el **timeout configurable** | se escala al jefe con la **lista de cuentas sugeridas** por moneda (frecuencia/recencia) |
 | CA-23 | Un cliente anula la compra antes del registro | cancela | la ráfaga se anula **sin operación** y sin marca |
 | CA-24 | Un cambio en Trust | el bot solicita la factura y el sistema la crea → envía el detalle al cliente; después llega la captura del pago | la factura queda emitida y el pago se aplica a sus facturas pendientes por §5.1 |
+| CA-25 | Un cambio en **Zero trust** | se inicia | se escala al jefe con el resumen (cliente, montos, tasa efectiva); solo procede tras su aprobación |
+| CA-26 | **El negocio** pide comprar divisas | inicia el cambio | se arma la operación con las dos partes identificadas y se aplican las mismas reglas de evidencia, límites y facturación |
+| CA-27 | Un cliente que **no está en el sistema** pide un cambio | en **Trust**, el bot pide los datos faltantes por chat y da de alta al cliente por endpoint **antes** de registrar; en **Zero trust**, escala al jefe para que autorice el alta o la registre manualmente | nunca se registra la operación con el cliente sin dar de alta |
+| CA-28 | Un cambio que **excede el límite** por operación o por día configurado | se evalúa | no procede y se escala al jefe |
 
 ### Restricciones (heredadas de `00-idea.md`)
 
@@ -141,7 +147,7 @@ CA-01–CA-17 = las 17 filas de §11 del plan; CA-18–CA-20 = catálogo y campo
 ### Trazabilidad
 
 - Todo RF apunta a su **fuente** (§ del plan o de `System-10.md`) y a ≥1 **criterio** (CA o Dado / Cuando / Entonces propio): **sin huecos**.
-- CA-01–CA-17 trazan a las 17 filas de §11; CA-18–CA-20 a RF-BOT-15/17/18; CA-21–CA-24 a RF-BOT-20–24 y RF-SYS-11/12/14.
+- CA-01–CA-17 trazan a las 17 filas de §11; CA-18–CA-20 a RF-BOT-15/17/18; CA-21–CA-26 a RF-BOT-20–24; CA-27 a RF-BOT-26 y RF-SYS-10; CA-28 a RF-BOT-25; CA-22 y CA-24 trazan además a RF-SYS-14 y RF-SYS-11/12.
 - RNF y RIA se verifican en la fase 7 con las pruebas indicadas en su fila.
 
 ### Puerta 1 (aprobación humana)
@@ -150,5 +156,5 @@ CA-01–CA-17 = las 17 filas de §11 del plan; CA-18–CA-20 = catálogo y campo
 - [ ] Sin preguntas bloqueantes abiertas
 - [ ] Hay RNF (no solo RF), incluidos seguridad, privacidad y accesibilidad
 - [ ] Si hay IA, existen RIA con forma de verificarlos (no "que responda bien")
-- [ ] Prioridad del plugin C confirmada (podría, por la regla acordada) o cambiada a debe
+- [x] Prioridad del plugin C = **debe** (decidida el 26-nov-2026), reflejada en RF-BOT-20–26 y RF-SYS-10–15
 - [ ] Aprobado por: ______________ / fecha: __________

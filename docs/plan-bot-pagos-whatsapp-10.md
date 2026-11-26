@@ -4,7 +4,7 @@ Este documento contiene el plan general del bot ya cerrado, más las directivas,
 
 - **Parte 1 — Plan general (cerrado):** idéntico al `.md` original. No se modifica.
 - **Parte 2 — Nuevas directivas para la APP:** decisiones aprobadas después del cierre.
-- **Parte 3 — Plugins del bot:** funcionalidades adicionales instalables a voluntad.
+- **Parte 3 — Plugins del bot:** funcionalidades adicionales instalables a voluntad (el **plugin C** de la Parte 6 es **obligatorio en la v1**).
 - **Parte 4 — Decisiones de proyecto (25-nov-2026):** alcance, canal, remitentes, éxito, panel, infraestructura.
 - **Parte 5 — Decisiones de la segunda ronda (25-nov-2026):** fuente de estado, nivel de rigor, retención, monedas y medios, panel del jefe, reversión, orden de contratos, modo sombra y suite §11.
 - **Parte 6 — Compra/venta de divisas (Plugin C) (26-nov-2026):** alcance del cambio, dos piernas en la contabilidad, tasa efectiva, cuenta destino y timeout, cancelación, facturación por confianza, monedas y medios (refinamiento de §31), riesgos provisionales y suite ampliada (§38–§45).
@@ -442,6 +442,8 @@ Estas directivas se suman al plan general. No reabren las decisiones ya cerradas
 
 ## Parte 3 — Plugins del bot (instalables a voluntad)
 
+> Los plugins A y B son **opcionales** (prioridad podría). El **Plugin C** (compra/venta de divisas, definido en la Parte 6 §38) es **obligatorio en la v1** — prioridad **debe**, decisión del 26-nov-2026.
+
 Los plugins son funcionalidades adicionales que se instalan o no según se requiera. No forman parte del núcleo del plan general.
 
 ### Plugin A — Serial de billete en efectivo
@@ -589,7 +591,7 @@ Decisiones de la tercera ronda. **No reabren las Partes 1–5**: añaden alcance
 
 - El plugin cierra una **compra/venta de divisas** entre el negocio y un cliente mediante **dos transacciones de dinero** (piernas): **entrada** (el cliente entrega una moneda al negocio) y **salida** (el negocio entrega otra moneda al cliente), enlazadas a un mismo **ID de operación** (§8.3).
 - **Puede iniciarlo el cliente o el negocio**; en ambos casos hay **dos partes**: quién paga y quién recibe.
-- No es el flujo habitual del bot (recibir pagos), por eso va como **plugin instalable a voluntad** (Parte 3), no como directiva base.
+- No es el flujo habitual del bot (recibir pagos), así que va como **plugin** (unidad instalable, Parte 3), **pero con prioridad debe: es obligatorio en la v1** (decisión del 26-nov-2026); no es directiva base.
 - **Ejemplo guía:** el cliente compra 15.000 VES → se factura 50.000 COP → el negocio entrega los VES y envía el detalle por WhatsApp → el cliente paga la captura de 50.000 COP → el pago se aplica a sus facturas pendientes por §5.1 (con dos facturas de 50.000 y un pago de 80.000: una queda pagada y 20.000 siguen pendientes en la otra).
 
 ### 39. Las dos piernas entran en la contabilidad
@@ -599,11 +601,12 @@ Decisiones de la tercera ronda. **No reabren las Partes 1–5**: añaden alcance
 - La pierna de salida se registra como **gasto** o como **pago de operación** (configurable), visible en los reportes del sistema.
 - La **consolidación a la moneda de visualización** muestra las dos caras del cambio **sin contar el valor dos veces**; la fórmula exacta es **pendiente técnico** (`System-10.md` §7).
 - **`SUP-02` — orden de las piernas:** el orden habitual es primero la **entrada** del cliente y después la **salida** del negocio. Si llega **invertido o simultáneo**, el caso **se escala al jefe**: no se decide solo.
+- **Cierre de la operación:** el cambio **se cierra cuando las dos piernas están registradas**; la factura sigue su ciclo por separado (emitida → pagada o pendiente en cuentas por cobrar).
 
 ### 40. Tasa efectiva: tasa del grupo ± margen del cliente
 
 - Hay **tasa de compra y tasa de venta por moneda** (Plugin B → `PUT /tasas/{moneda}`).
-- Cada cliente guardado en el sistema tiene un **margen configurable por moneda y por lado** (compra/venta). **Tasa efectiva** = tasa más reciente del grupo **± margen**. Ejemplo: tasa de compra de bolívares (COP→VES) 3.6 con margen +0.2 → 3.8; con −0.2 → 3.4.
+- Cada cliente guardado en el sistema tiene un **margen configurable por moneda y por lado** (compra/venta). **Tasa efectiva** = tasa más reciente del grupo **± margen**. Ejemplo: tasa de compra de bolívares (COP→VES) 3.6 con margen +0.2 → 3.8; con −0.2 → 3.4. *(Si el cliente aún no está registrado en el sistema, ver §42.)*
 - **Sentido económico:** la casa de cambio **compra barato y vende caro**; el signo del margen se aplica según el negocio **venda o compre** al cliente. **La convención exacta por lado y la fórmula se documentan por escrito en el panel y en el plan técnico** (`System-10.md` §7) para que no haya ambigüedad con dinero.
 - El margen lo fija el **jefe/goduser** por cliente; el bot no inventa tasas.
 
@@ -621,7 +624,9 @@ Decisiones de la tercera ronda. **No reabren las Partes 1–5**: añaden alcance
 
 - **El plugin emite la factura del cambio** (los 50.000 COP) mediante un **contrato nuevo del sistema** (p. ej. `POST /facturas`, TBD, con borrador v1 en paralelo — §34): la facturación sigue siendo **dueña del sistema**; el bot solo la **solicita y consume** (§16).
 - **Trust:** si el cambio cumple las reglas duras, **el bot crea la factura** y el flujo cierra sin intervención. **Zero trust:** el cambio **se escala al jefe**; él aprueba y el bot procede.
+- **Cliente sin registrar:** en **Trust** el bot **pide los datos faltantes por chat y da de alta al cliente por endpoint antes de registrar** la operación; en **Zero trust** **escala al jefe**, que autoriza el alta o la registra manualmente. Nunca se registra una operación con el cliente sin dar de alta.
 - El **pago posterior entra por el flujo normal** (§5.1): la captura del cliente se reparte entre sus facturas pendientes.
+- **Pago anterior a la factura:** si un pago del cambio llega **antes de emitirse la factura**, **se escala al jefe** siempre; nunca se aplica a ciegas.
 - **Confianza por cliente:** atributo **decidido por el jefe y configurable**; permite facturar sin pago previo y operar de forma consecutiva. El sistema expone **cuentas por cobrar** para ver quién debe y cuánto.
 - **Evidencia de la pierna de salida:** el **comprobante que el negocio envía por WhatsApp** al cliente. *Propuesta provisional: cómo se lee y se adjunta se consolida en la fase técnica al escoger el software.*
 
@@ -634,10 +639,10 @@ Decisiones de la tercera ronda. **No reabren las Partes 1–5**: añaden alcance
 ### 44. Riesgos y pendientes nuevos del plugin
 
 - **Riesgo clave — a debatir en la fase técnica al escoger el software:** leer los **mensajes propios** de la cuenta con una librería no oficial para usar el comprobante de salida como evidencia. *Provisional hasta consolidarse en la parte técnica.*
-- **Riesgos para la fase 2:** egresos sin control (se mitigan con **límites por operación y por día**, configurables), **una pierna registrada y la otra no** (estado intermedio que debe poder consultarse y cerrarse) y **doble evidencia** (captura + comprobante saliente).
+- **Riesgos para la fase 2:** egresos sin control (se mitigan con **límites por operación y por día**, configurables — requisito **RF-BOT-25**), **una pierna registrada y la otra no** (estado intermedio que debe poder consultarse y cerrarse) y **doble evidencia** (captura + comprobante saliente).
 - **Pendientes técnicos nuevos** (se suman a §12 y `System-10.md` §7; total ahora **17**: §12 = 7, `System-10.md` §7 = 10): convención de cotización y fórmula del margen por lado; fórmula de consolidación de las dos piernas sin doble valor; tratamiento contable de la dirección en que el negocio **compra** divisas; catálogo real de bancos y campos por medio.
 
 ### 45. Suite ampliada (complementa §36)
 
-- La suite automatizada pasa de **17 a 24 casos**: las **17 filas de §11** (CA-01–CA-17), más **CA-18–CA-20** (catálogo de medios, estricto/flexible y campos opcionales) y **CA-21–CA-24** (plugin C). Detalle en `docs/01-requisitos.md`.
+- La suite automatizada pasa de **17 a 28 casos**: las **17 filas de §11** (CA-01–CA-17), más **CA-18–CA-20** (catálogo de medios, estricto/flexible y campos opcionales) y **CA-21–CA-28** (plugin C: núcleo, Zero trust, inicio por el negocio, alta de cliente y límites). Detalle en `docs/01-requisitos.md`.
 - **ADR-005 no se modifica:** sus 17 filas siguen intactas. La **misma regla** aplica a los casos nuevos: automatizados antes de dar un incremento por terminado.

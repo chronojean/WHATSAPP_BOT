@@ -21,11 +21,11 @@ Registrar pagos desde capturas sin trabajo manual. **Éxito de la v1: el 80 % de
 
 - Flujo de ráfaga, marcas en el chat, estados de confianza (Zero trust / Trust), reparto multi-factura y sobrante, aclaración de pagador, escalado y override — todo en la APP (Parte 1).
 - Registro de operaciones y efectivo con serial, tasas por moneda, estado de cuenta en una moneda, saldos de titular y reportes — todo en el sistema (`System-10.md` §1).
-- **Compra/venta de divisas (Plugin C):** cambio en **dos piernas** (entrada y salida) que **entran ambas a la contabilidad** —ingreso y gasto enlazados al mismo ID de operación— para estados de cuenta y reportes; con **tasa efectiva** (tasa del grupo ± margen por cliente, moneda y lado), **factura emitida por el sistema** a solicitud de la APP en Trust, **confianza por cliente** y **cuentas por cobrar**. Instalable a voluntad (plan v10 §38–§45).
+- **Compra/venta de divisas (Plugin C):** cambio en **dos piernas** (entrada y salida) que **entran ambas a la contabilidad** —ingreso y gasto enlazados al mismo ID de operación— para estados de cuenta y reportes; con **tasa efectiva** (tasa del grupo ± margen por cliente, moneda y lado), **factura emitida por el sistema** a solicitud de la APP en Trust, **confianza por cliente** y **cuentas por cobrar**. **Obligatorio en la v1** (prioridad **debe**; sigue siendo un plugin instalable) (plan v10 §38–§45).
 - **Monedas COP, USD y VES** (digital y efectivo) y **catálogo configurable de medios de pago** con campos por medio, ampliable sin tocar código (plan v10 §43).
 - Panel operativo del jefe en la APP; panel de reportes y reversión manual en el sistema (§32–§33).
 - Endpoints consumidos por la APP, con contrato provisional v1 en paralelo hasta el plan técnico del sistema (§34).
-- Plugins instalables: A (serial de billete), B (lector de tasas del grupo) y **C (compra/venta de divisas)** (Parte 3 y Parte 6).
+- Plugins: A (serial de billete) y B (lector de tasas del grupo) — **opcionales** (podría); **C (compra/venta de divisas) — obligatorio en la v1** (debe) (Parte 3 y Parte 6 §38).
 
 **Fuera (versión 1):**
 

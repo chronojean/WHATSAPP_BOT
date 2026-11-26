@@ -22,7 +22,7 @@ Dos softwares separados que se comunican por API.
 | Tasas por moneda desde grupo de WhatsApp           | —                    | Lector / envío              | Guarda última tasa            |
 | Estado de cuenta en una moneda                     | —                    | —                           | Dueño                         |
 | Saldo del titular (multi-factura, abonos)          | Consulta y reparte   | —                           | Dueño del cálculo             |
-| Compra/venta de divisas                            | Opera el flujo y solicita la factura | Dueño (Plugin C: par de piernas, tasa efectiva, timeout y cancelación) | Dueño de clientes, márgenes, facturación, gastos, cuentas por cobrar y reportes |
+| Compra/venta de divisas                            | Opera el flujo y solicita la factura | Dueño (Plugin C: par de piernas, tasa efectiva, timeout y cancelación) — **obligatorio en v1** | Dueño de clientes, márgenes, facturación, gastos, cuentas por cobrar y reportes |
 | Contratos de endpoints                             | Configura en su JSON | —                           | Dueño del contrato (TBD)      |
 
 ## Contrato entre ambos
@@ -51,10 +51,11 @@ Dos softwares separados que se comunican por API.
 | Nivel de rigor     | Estándar (§29)                                                                  |
 | Estado             | `docs/ESTADO.md` canónico; el tablero HTML es la vista (§27–§28)                |
 | Arranque           | Modo sombra: Zero trust puro midiendo coincidencia antes de activar Trust (§35) |
-| Aceptación         | Suite automatizada: 17 escenarios de §11 + CA-18–CA-24 = 24 (§36, §45)          |
+| Aceptación         | Suite automatizada: 17 escenarios de §11 + CA-18–CA-28 = 28 (§36, §45)          |
 | Contratos          | Avance en paralelo con borrador v1 provisional (§34)                            |
 | Volumen            | `SUP-01`: más de 200 capturas/día, estimación del cliente (§37)                 |
 | Plugin C           | Compra/venta de divisas: dos piernas en la contabilidad, tasa efectiva y confianza por cliente (§38–§42) |
+| Prioridades        | Núcleo y plugin C = debe; reportes = debería; plugins A y B = podría (26-nov-2026) |
 | Orden de piernas   | `SUP-02`: entrada primero, salida después; invertido → escala al jefe (§39)     |
 | Provisional        | Lo de la concepción es provisional hasta consolidarse en la parte técnica (Parte 6) |
 

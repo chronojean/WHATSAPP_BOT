@@ -109,7 +109,7 @@ partes: [
   puertaTitulo: "Puerta 1 · Requisitos 🔒 — Bot (APP)",
   puerta: [
    [0,"RF y RNF con ID, verificables y priorizados → docs/01-requisitos.md"],
-   [0,"Criterios dado/cuando/entonces por requisito (17 filas de §11 + CA-18–CA-24)"],
+   [0,"Criterios dado/cuando/entonces por requisito (17 filas de §11 + CA-18–CA-28)"],
    [0,"RNF de volumen (SUP-01: >200 capturas/día estimado), retención 1 año solo goduser, tiempos y costo; SUP-02 registrado"],
    [0,"COP/USD/VES y catálogo configurable de medios (§31, §43); plugin C (§38–45); panel operativo y suite (§36, §45)"],
    [0,"Cero preguntas abiertas bloqueantes"],
@@ -141,7 +141,7 @@ alternativas: [
 ],
 docs: [
  ["plan-bot-pagos-whatsapp-10.md","APP v10: plan cerrado (Parte 1) + directivas + plugins + decisiones v8 (§19–26) + Parte 5 (§27–37) + Parte 6 plugin C (§38–45)","0, 1 y 4"],
- ["System-10.md","Sistema v10: responsabilidades, 8 endpoints (TBD), persistencia, 10 pendientes + §8–§10 decisiones (incluye compra/venta de divisas)","1, 3 y 4"],
+ ["System-10.md","Sistema v10: responsabilidades, 9 endpoints (TBD), persistencia, 10 pendientes + §8–§10 decisiones (incluye compra/venta de divisas)","1, 3 y 4"],
  ["ESTADO.md","Fuente canónica del estado: fase por parte, puertas, decisiones, siguiente paso","todas"],
  ["00-idea.md","Entregable de fase 0: problema, usuarios, alcance (incluye plugin C), restricciones, SUP-01/02 y nivel","0"],
  ["01-requisitos.md","Entregable de fase 1: RF/RNF/RIA con criterios y puerta 1 🔒","1"],
@@ -167,7 +167,8 @@ bitacora: [
  [1,"Alcance ampliado: dos piernas en la contabilidad (ingreso y gasto al mismo ID de operación), tasa efectiva con margen por cliente, cuenta destino desde el mensaje del cliente, timeout con lista de cuentas sugeridas, cancelación y facturación por confianza (SUP-02)"],
  [1,"Monedas concretas COP/USD/VES (digital y efectivo) y catálogo configurable de medios (§43); lo de la concepción queda provisional hasta la fase técnica"],
  [1,"Fase 0 reverificada en docs/ESTADO.md: plugin C entendido como provisional; pendientes técnicos ahora 17 (7 de la APP + 10 del sistema)"],
- [1,"docs/01-requisitos.md redactado: RF-BOT-01–24, RF-SYS-01–15, RNF, RIA y CA-01–24 — puerta 1 🔒 pendiente de aprobación"]
+ [1,"docs/01-requisitos.md redactado: RF-BOT-01–24, RF-SYS-01–15, RNF, RIA y CA-01–24 — puerta 1 🔒 pendiente de aprobación"],
+ [1,"Plugin C = debe (obligatorio en v1): RF-BOT-20–26 y RF-SYS-10–15 pasan a debe; añadidos RF-BOT-25 (límites de egreso) y RF-BOT-26 (alta de cliente), CA-25–CA-28 (suite a 28 casos); cierre de la operación con las dos piernas y pago anterior a la factura → escala"]
 ],
 pie: "17 pendientes técnicos (7 de la APP, 10 del sistema) → se resuelven en las fases 2, 3 y 4 (4 de ellos son del plugin C, a debatir en la fase técnica). Preguntas bloqueantes: 0 (4 no bloqueantes → fase 3). Fase 1 🔒 en curso para ambas partes."
 };
