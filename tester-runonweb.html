@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probador runonweb: OCR y Classify</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f4;--fg:#14202b;--mut:#5b6b7a;--card:#fff;--bd:#d5dce3;--ac:#0b6e8a;--acfg:#fff;--ok:#1f7a4d;--wa:#a15c00;--er:#b3261e;--in:#f7f9fb}
+@media(prefers-color-scheme:dark){:root{--bg:#10171d;--fg:#e8eef3;--mut:#93a4b3;--card:#18222b;--bd:#2a3844;--ac:#5cc3e0;--acfg:#06222c;--ok:#5fd19a;--wa:#f0b35a;--er:#ff8a80;--in:#121b22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 4px;max-width:1100px;margin:auto}
+h1{font-size:1.35rem;margin:0 0 2px}
+header p{margin:0;color:var(--mut);font-size:.92rem}
+main{max-width:1100px;margin:auto;padding:12px 16px 40px;display:grid;gap:16px}
+@media(min-width:900px){main{grid-template-columns:5fr 6fr;align-items:start}}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px}
+h2{font-size:1.05rem;margin:0 0 10px}
+.col{display:grid;gap:16px}
+.model{border-top:1px solid var(--bd);padding:12px 0}
+.model:first-of-type{border-top:0;padding-top:0}
+.mh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.mn{font-weight:600}
+.meta{color:var(--mut);font-size:.85rem;margin:2px 0 8px}
+.badge{font-size:.8rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1.5px solid currentColor}
+.b-unknown,.b-no{color:var(--mut)}.b-descargando{color:var(--wa)}.b-descargado,.b-cargado{color:var(--ok)}.b-error{color:var(--er)}
+.bar{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.det{font-size:.85rem;color:var(--mut);min-height:1.3em;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-size:.92rem;padding:7px 13px;border-radius:7px;border:1px solid var(--ac);background:var(--ac);color:var(--acfg);cursor:pointer}
+button.sec,.btn.sec{background:transparent;color:var(--ac)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+textarea,input[type=file]{width:100%;font:inherit;font-size:.92rem;background:var(--in);color:var(--fg);border:1px solid var(--bd);border-radius:7px;padding:9px}
+textarea{resize:vertical;min-height:120px}
+textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;min-height:220px}
+label{display:block;font-size:.88rem;margin:10px 0 4px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.msg{font-size:.88rem;margin-top:8px}
+.msg.er{color:var(--er)}.msg.ok{color:var(--ok)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--in);border:1px solid var(--bd);border-radius:7px;padding:9px;font-size:.85rem;margin:6px 0 0;max-height:220px;overflow:auto}
+.h{border-top:1px solid var(--bd);padding:8px 0}
+.h summary{cursor:pointer;font-size:.9rem}
+.h small{color:var(--mut)}
+.note{font-size:.85rem;color:var(--wa);margin:0 0 10px}
+.sz{padding:8px 0;border-top:1px dashed var(--bd)}.szh{display:flex;gap:8px;align-items:center}.szh input{width:18px;height:18px;flex:none;accent-color:var(--ac)}label.szl{display:inline;margin:0;color:var(--fg);font-size:.9rem;cursor:pointer}
+.reply{border-left:4px solid var(--ac);background:var(--in);padding:10px 12px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <h1>Probador de OCR y Classify</h1>
+  <p>Modelos de runonweb.ai que se ejecutan en este navegador. Modelos por tamaño, JSON de decisiones, OCR, validación de campos, classify, acciones e histórico.</p>
+</header>
+<main>
+  <div class="col">
+    <section aria-labelledby="t-mod">
+      <h2 id="t-mod">Modelos</h2>
+      <p class="note" id="aviso" hidden></p>
+      <div id="modelos"></div>
+      <div class="row"><button class="sec" id="recheck">Comprobar estado</button></div>
+    </section>
+    <section aria-labelledby="t-cfg">
+      <h2 id="t-cfg">JSON de configuración</h2>
+      <textarea class="code" id="cfg" spellcheck="false" aria-label="JSON de configuración"></textarea>
+      <div class="row">
+        <button id="cfgSave">Validar y guardar</button>
+        <button class="sec" id="cfgEj">Cargar ejemplo</button>
+        <label class="btn sec" style="margin:0">Abrir archivo<input type="file" id="cfgFile" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="msg" id="cfgMsg" role="status"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section aria-labelledby="t-in">
+      <h2 id="t-in">Entrada</h2>
+      <label for="txt">Texto</label>
+      <textarea id="txt" placeholder="Escribe o pega el texto, sin límite de longitud"></textarea>
+      <label for="img">Imagen (opcional)</label>
+      <input type="file" id="img" accept="image/png,image/jpeg,image/webp">
+      <div class="row"><button id="go">Procesar</button></div>
+      <div class="msg" id="goMsg" role="status"></div>
+      <div id="res" hidden></div>
+    </section>
+    <section aria-labelledby="t-his">
+      <h2 id="t-his">Histórico <small id="hCount"></small></h2>
+      <div class="row" style="margin:0 0 6px"><button class="sec" id="hExp">Exportar JSON</button><button class="sec" id="hClr">Borrar histórico</button></div>
+      <div id="hist"></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+// Origen de los módulos. Si falla la importación, el error muestra la URL probada.
+const CDN_BASE = 'https://esm.sh/runonweb@0.1.0'; // mantener igual a RW_VER
+const MAX_HIST = 200;
+
+const RW_VER = '0.1.0';
+const M = {
+  ocr: {
+    titulo: 'OCR · Scan', modelo: 'PP-OCRv6 (PaddlePaddle)', path: 'ocr', clase: 'OCR', def: 'small',
+    sizes: {
+      tiny: { version: 'tiny · chino e inglés', peso: '~6 MB', re: /pp-?ocr.*tiny/i },
+      small: { version: 'small · 50 idiomas', peso: '~31 MB', re: /pp-?ocr.*small/i },
+      medium: { version: 'medium · 50 idiomas', peso: '~139 MB', re: /pp-?ocr.*medium/i }
+    }
+  },
+  classify: {
+    titulo: 'Classify', modelo: 'Kev', path: 'classify', clase: 'Classifier', def: 'large',
+    sizes: {
+      small: { modelo: 'Kev-0.8B', version: 'small · mejor en inglés', peso: '~750 MB', conf: true, re: /kev[-_]?0?\.?8b/i },
+      large: { modelo: 'Kev-4B', version: 'large · más preciso, ~4× más lento', peso: '~2.7 GB', conf: true, re: /kev[-_]?4b/i }
+    }
+  }
+};
+const EJEMPLO = {
+  version: '2.0', max_chars: 8000, classify_umbral: 0.5,
+  campos: {
+    obligatorios: [
+      { id: 'nombre', etiqueta: 'nombre', pistas: ['me llamo', 'mi nombre es', 'nombre:'], resto_en: 'apellido', si_falta: { accion: 'solicitar_campo', texto: 'Por favor, indícame tu nombre.' } },
+      { id: 'apellido', etiqueta: 'apellido', pistas: ['apellido:', 'apellidos:', 'mi apellido es'], si_falta: { accion: 'solicitar_campo', texto: 'Por favor, indícame tu apellido.' } },
+      { id: 'cedula', etiqueta: 'cédula de identidad', pistas: ['cédula', 'cedula', 'c.i.', 'ci:'], patron: '\\b[VEve]?-?\\s?\\d{6,10}\\b', prioridad: 1, si_falta: { accion: 'solicitar_campo', texto: 'Necesito tu número de cédula de identidad.' } },
+      { id: 'telefono', etiqueta: 'número de teléfono', pistas: ['teléfono', 'telefono', 'tel', 'cel', 'celular', 'whatsapp'], patron: '(\\+?5[78][\\s-]?)?\\(?0?\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{4}', prioridad: 2, si_falta: { accion: 'solicitar_campo', texto: '¿Cuál es tu número de teléfono?' } }
+    ],
+    opcionales: [
+      { id: 'email', etiqueta: 'email', patron: '[\\w.+-]+@[\\w-]+\\.[\\w.-]+', prioridad: 3 },
+      { id: 'edad', etiqueta: 'edad', pistas: ['edad:', 'tengo'], patron: '\\b(\\d{1,3})\\s?años\\b' }
+    ]
+  },
+  si_faltan_obligatorios: { modo: 'uno_por_uno', omitir_classify: false },
+  classify: {
+    intencion: {
+      type: 'choice',
+      instructions: '¿Qué quiere hacer la persona que escribe?',
+      criteria: {
+        registrar_datos: 'Dar o registrar sus datos personales (nombre, cédula, teléfono)',
+        consulta: 'Hacer una pregunta o pedir información',
+        sin_accion: 'Cualquier otra cosa'
+      }
+    }
+  },
+  acciones: {
+    registrar_datos: { funcion: 'registrar_persona', requiere_obligatorios: true, texto: 'Tus datos quedaron registrados. ¡Gracias!' },
+    solicitar_campo: { funcion: 'escribir_al_usuario' },
+    consulta: { funcion: 'escribir_al_usuario', texto: 'Gracias por tu consulta. Un agente te responderá pronto.' },
+    sin_accion: { funcion: 'ninguna', texto: 'No entendí tu mensaje. Puedes darme tus datos o hacer una consulta.' }
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) e[k] = v; kids.forEach(c => e.append(c)); return e; };
+
+/* ---------- Modelos ---------- */
+const inst = {};
+const ETIQ = { unknown: 'Sin comprobar', no: 'No descargado', descargando: 'Descargando', descargado: 'Descargado', cargado: 'Cargado en memoria', error: 'Error' };
+const uso = ls.get('rw_uso', {});
+for (const [k, m] of Object.entries(M)) if (!m.sizes[uso[k]]) uso[k] = m.def;
+const id = (k, s) => `${k}-${s}`;
+
+function pintarModelos() {
+  const cont = $('modelos'); cont.replaceChildren();
+  for (const [k, m] of Object.entries(M)) {
+    const g = el('div', { className: 'model' },
+      el('div', { className: 'mn', textContent: m.titulo }),
+      el('div', { className: 'meta', textContent: 'Descarga los tamaños que quieras y marca con el círculo cuál se usa al procesar.' }));
+    for (const [s, z] of Object.entries(m.sizes)) {
+      const i = id(k, s);
+      const radio = el('input', { type: 'radio', name: 'uso-' + k, id: 'r-' + i, checked: uso[k] === s });
+      radio.onchange = () => { uso[k] = s; ls.set('rw_uso', uso); };
+      const lab = el('label', { htmlFor: 'r-' + i, className: 'szl', textContent: `${z.modelo || m.modelo} · ${z.version} · ${z.peso}` });
+      const b = el('span', { id: 'b-' + i, className: 'badge b-unknown', textContent: ETIQ.unknown });
+      const btn = el('button', { id: 'btn-' + i, textContent: 'Descargar y habilitar' });
+      btn.onclick = () => descargar(k, s);
+      g.append(el('div', { className: 'sz' },
+        el('div', { className: 'mh' }, el('span', { className: 'szh' }, radio, lab), b),
+        el('div', { className: 'bar' }, el('i', { id: 'p-' + i })),
+        el('div', { className: 'det', id: 'd-' + i }),
+        el('div', { className: 'row', style: 'margin-top:4px' }, btn)));
+    }
+    cont.append(g);
+  }
+}
+function setEst(k, s, est, det, pct) {
+  const i = id(k, s), b = $('b-' + i); b.className = 'badge b-' + est; b.textContent = ETIQ[est];
+  $('d-' + i).textContent = det || '';
+  if (typeof pct === 'number') $('p-' + i).style.width = Math.max(0, Math.min(100, pct)) + '%';
+  const btn = $('btn-' + i);
+  btn.disabled = est === 'descargando' || est === 'cargado';
+  btn.textContent = est === 'descargado' ? 'Cargar en memoria' : est === 'error' ? 'Reintentar' : est === 'cargado' ? 'Listo' : 'Descargar y habilitar';
+}
+async function enCache(re) {
+  if (!('caches' in window)) return null;
+  try {
+    let n = 0;
+    for (const nombre of await caches.keys()) {
+      const c = await caches.open(nombre);
+      for (const r of await c.keys()) if (re.test(r.url)) n++;
+    }
+    return n;
+  } catch { return null; }
+}
+async function comprobar() {
+  const flags = ls.get('rw_modelos', {});
+  for (const [k, m] of Object.entries(M)) for (const [s, z] of Object.entries(m.sizes)) {
+    const i = id(k, s);
+    if (inst[i]) continue;
+    const n = await enCache(z.re);
+    if (n > 0) setEst(k, s, 'descargado', `Detectado en la caché del navegador (${n} archivos). Falta cargarlo en memoria.`, 100);
+    else if (flags[i]) setEst(k, s, 'descargado', `Cargado antes en este navegador (${flags[i]}). Falta cargarlo en memoria.`, 100);
+    else setEst(k, s, 'no', n === null ? 'No se pudo leer la caché (¿archivo local?). Se asume no descargado.' : 'Aún no descargado.', 0);
+  }
+}
+async function descargar(k, s) {
+  const m = M[k], z = m.sizes[s], i = id(k, s), nombre = z.modelo || m.modelo;
+  if (z.conf && !confirm(`${nombre} (${s}) pesa ${z.peso} y se descarga una sola vez. ¿Continuar?`)) return;
+  setEst(k, s, 'descargando', 'Importando el módulo…', 0);
+  const url = `${CDN_BASE}/${m.path}`;
+  try {
+    const mod = await import(url);
+    const o = new mod[m.clase]({
+      size: s,
+      onProgress: (inf) => {
+        let p = Number(inf && inf.progress);
+        const t = (inf && inf.status) ? String(inf.status) : 'descargando';
+        if (!Number.isNaN(p)) { if (p <= 1) p *= 100; setEst(k, s, 'descargando', `${t} ${Math.round(p)}%`, p); }
+        else setEst(k, s, 'descargando', t, null);
+      }
+    });
+    await o.load();
+    inst[i] = o;
+    const f = ls.get('rw_modelos', {}); f[i] = new Date().toISOString().slice(0, 16).replace('T', ' '); ls.set('rw_modelos', f);
+    setEst(k, s, 'cargado', `Listo. ${nombre}, ${z.version}, runonweb ${RW_VER}.`, 100);
+  } catch (e) {
+    setEst(k, s, 'error', `No se pudo cargar desde ${url}: ${e && e.message ? e.message : e}`, 0);
+  }
+}
+
+/* ---------- JSON de configuración ---------- */
+const FUNCS = ['escribir_al_usuario', 'registrar_persona', 'ninguna'];
+function validarCfg(c) {
+  const er = [];
+  if (!c || typeof c !== 'object') return ['El JSON debe ser un objeto.'];
+  const ob = c.campos && c.campos.obligatorios;
+  if (!Array.isArray(ob) || !ob.length) er.push('Falta campos.obligatorios (lista no vacía).');
+  else ob.forEach((f, i) => {
+    if (!f.id) er.push(`obligatorios[${i}]: falta "id".`);
+    if (!(f.si_falta && f.si_falta.texto)) er.push(`obligatorios[${i}] (${f.id || '?'}): falta si_falta.texto.`);
+    if (!f.patron && !f.pistas) er.push(`obligatorios[${i}] (${f.id || '?'}): necesita "patron" o "pistas" para poder detectarse.`);
+  });
+  for (const f of [...(ob || []), ...((c.campos && c.campos.opcionales) || [])])
+    if (f.patron) { try { new RegExp(f.patron, 'i'); } catch { er.push(`${f.id}: patrón inválido.`); } }
+  const ac = c.acciones || {};
+  for (const [k, a] of Object.entries(ac)) if (!FUNCS.includes(a.funcion)) er.push(`acciones.${k}: función desconocida "${a.funcion}" (válidas: ${FUNCS.join(', ')}).`);
+  for (const k of ['solicitar_campo', 'sin_accion']) if (!ac[k]) er.push(`Falta acciones.${k}.`);
+  if (c.classify) for (const [q, d] of Object.entries(c.classify)) {
+    if (!['noul', 'choice', 'score'].includes(d.type)) er.push(`classify.${q}: type debe ser noul, choice o score.`);
+    if (!d.instructions) er.push(`classify.${q}: falta instructions.`);
+    if (q === 'intencion' && d.type === 'choice') for (const k of Object.keys(d.criteria || {})) if (!ac[k]) er.push(`classify.intencion: la opción "${k}" no tiene acción en "acciones".`);
+  }
+  if (c.max_chars != null && !(Number(c.max_chars) > 0)) er.push('max_chars debe ser un número mayor que 0.');
+  return er;
+}
+let cfg = null;
+function msgCfg(t, ok) { const m = $('cfgMsg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'er'); }
+function guardarCfg() {
+  let c; try { c = JSON.parse($('cfg').value); } catch (e) { return msgCfg('JSON inválido: ' + e.message, false); }
+  const er = validarCfg(c);
+  if (er.length) return msgCfg(er.join(' '), false);
+  cfg = c; ls.set('rw_cfg', c); msgCfg('Configuración válida y guardada.', true);
+}
+
+/* ---------- Histórico ---------- */
+function pintarHist() {
+  const h = ls.get('rw_hist', []);
+  $('hCount').textContent = h.length ? `(${h.length})` : '';
+  const cont = $('hist'); cont.replaceChildren();
+  if (!h.length) { cont.append(el('p', { className: 'det', textContent: 'Aún no hay registros. Procesa una entrada para crear el primero.' })); return; }
+  for (const r of h) {
+    const d = el('details', { className: 'h' },
+      el('summary', {}, `${r.fecha.slice(0, 19).replace('T', ' ')} · ${r.tiene_imagen ? 'con imagen' : 'solo texto'} · `, el('small', { textContent: (r.texto_input || '(sin texto)').slice(0, 50) })));
+    d.append(el('pre', { textContent: JSON.stringify(r, null, 2) }));
+    cont.append(d);
+  }
+}
+function guardarReg(r) {
+  const h = ls.get('rw_hist', []); h.unshift(r);
+  while (h.length > MAX_HIST) h.pop();
+  if (!ls.set('rw_hist', h)) { h.splice(Math.ceil(h.length / 2)); ls.set('rw_hist', h); return false; }
+  return true;
+}
+
+/* ---------- Detección de campos y decisión (lógica pura) ---------- */
+const STOP = new Set(['y', 'e', 'mi', 'mis', 'es', 'soy', 'con', 'tengo', 'cédula', 'cedula', 'teléfono', 'telefono', 'correo', 'email', 'vivo']);
+const esLetra = (ch) => !!ch && /\p{L}/u.test(ch);
+function buscarPista(lw, pistas) {
+  for (const p of pistas) {
+    const pl = p.toLowerCase(), cierra = esLetra(pl[pl.length - 1]);
+    let i = lw.indexOf(pl);
+    while (i !== -1) {
+      if (!esLetra(lw[i - 1]) && !(cierra && esLetra(lw[i + pl.length]))) return { i, fin: i + pl.length };
+      i = lw.indexOf(pl, i + 1);
+    }
+  }
+  return null;
+}
+function palabras(seg, max) {
+  const w = []; let fin = 0, m; const re = /\S+/g;
+  while ((m = re.exec(seg))) {
+    const t = m[0], limpio = t.replace(/[,;.:|]+$/u, '');
+    if (!limpio || !/^[\p{L}'’-]+$/u.test(limpio) || STOP.has(limpio.toLowerCase())) break;
+    w.push(limpio); fin = m.index + limpio.length;
+    if (limpio !== t || w.length >= max) break;
+  }
+  return { w, fin };
+}
+function detectar(texto, cfg) {
+  let work = texto;
+  const out = {};
+  const todos = [...cfg.campos.obligatorios, ...(cfg.campos.opcionales || [])];
+  const consumir = (i, j) => { work = work.slice(0, i) + ' '.repeat(j - i) + work.slice(j); };
+  const limpia = (v) => v.trim().replace(/[.,;:]+$/, '');
+  // Pasada 1: valores junto a una pista
+  for (const f of todos) {
+    if (!f.pistas) continue;
+    const h = buscarPista(work.toLowerCase(), f.pistas); if (!h) continue;
+    let v = null, b = h.fin;
+    if (f.patron) {
+      const m = new RegExp(f.patron, 'i').exec(work.slice(h.fin, h.fin + 60));
+      if (m) { v = limpia(m[0]); b = h.fin + m.index + m[0].length; }
+    } else {
+      const resto = work.slice(h.fin), lead = /^[\s:=-]+/.exec(resto), off = lead ? lead[0].length : 0;
+      const { w, fin } = palabras(resto.slice(off).split('\n')[0], f.resto_en ? 4 : 3);
+      if (w.length) { v = w.join(' '); b = h.fin + off + fin; }
+    }
+    if (v) { out[f.id] = { valor: v, fuente: 'pista' }; consumir(h.i, b); }
+  }
+  for (const f of todos) if (f.resto_en && out[f.id] && !out[f.resto_en]) {
+    const p = out[f.id].valor.split(/\s+/);
+    if (p.length > 1) { out[f.id].valor = p[0]; out[f.resto_en] = { valor: p.slice(1).join(' '), fuente: 'pista (resto de ' + f.id + ')' }; }
+  }
+  // Pasada 2: patrón en el texto restante, por prioridad
+  for (const f of todos.filter(x => x.patron && !out[x.id]).sort((a, b) => (b.prioridad || 0) - (a.prioridad || 0))) {
+    const m = new RegExp(f.patron, 'i').exec(work);
+    if (m && m[0].trim()) { out[f.id] = { valor: limpia(m[0]), fuente: 'patrón' }; consumir(m.index, m.index + m[0].length); }
+  }
+  return { campos: out, faltan: cfg.campos.obligatorios.filter(f => !out[f.id]) };
+}
+function decidir(cfg, faltan, answers, omitido) {
+  const ac = cfg.acciones, um = cfg.classify_umbral != null ? Number(cfg.classify_umbral) : 0.5;
+  let clave, motivo;
+  if (omitido) { clave = 'solicitar_campo'; motivo = 'faltan obligatorios; classify omitido por el JSON'; }
+  else if (answers && answers.intencion) {
+    const a = answers.intencion, p = (a.probabilities || {})[a.choice];
+    clave = a.choice; motivo = `classify: ${a.choice} (${Math.round(p * 100)} %)`;
+    if (p < um) { clave = 'sin_accion'; motivo += `, bajo el umbral ${um}`; }
+  } else { clave = faltan.length ? 'solicitar_campo' : 'sin_accion'; motivo = 'reglas del JSON (sin respuesta de classify)'; }
+  if (clave !== 'solicitar_campo' && ac[clave] && ac[clave].requiere_obligatorios && faltan.length) { clave = 'solicitar_campo'; motivo += '; faltan obligatorios'; }
+  if (clave === 'solicitar_campo' && !faltan.length) { clave = 'sin_accion'; motivo += '; no falta ningún campo'; }
+  if (!ac[clave]) { motivo += `; "${clave}" no está en acciones`; clave = 'sin_accion'; }
+  return { clave, motivo };
+}
+function textoAccion(cfg, clave, faltan) {
+  if (clave === 'solicitar_campo') {
+    const t = faltan.map(f => f.si_falta.texto);
+    return cfg.si_faltan_obligatorios && cfg.si_faltan_obligatorios.modo === 'todos_juntos' ? t.join('\n') : t[0];
+  }
+  return cfg.acciones[clave].texto || '';
+}
+
+/* ---------- Acciones y proceso ---------- */
+const FUNC = {
+  escribir_al_usuario: (ctx) => ({ mensaje: ctx.texto }),
+  registrar_persona: (ctx) => {
+    const p = ls.get('rw_personas', []);
+    const reg = { fecha: new Date().toISOString() };
+    for (const [k, v] of Object.entries(ctx.campos)) reg[k] = v.valor;
+    p.push(reg); const ok = ls.set('rw_personas', p);
+    return { mensaje: ctx.texto || 'Datos registrados.', registrada: reg, total_registradas: p.length, guardado: ok };
+  },
+  ninguna: (ctx) => ({ mensaje: ctx.texto })
+};
+const msgErr = (e) => (e && e.message ? e.message : String(e));
+
+function mostrar(res, total, reg) {
+  const box = $('res'); box.replaceChildren(); box.hidden = false;
+  const blk = (t, c) => box.append(el('label', { textContent: t }), c);
+  if (res.mensaje) blk('Mensaje para el usuario', el('div', { className: 'reply', textContent: res.mensaje }));
+  if (reg.decision) blk('Decisión', el('div', { className: 'det', textContent: `${reg.decision.accion}: ${reg.decision.motivo}` }));
+  if (res.campos) blk('Campos detectados', el('pre', { textContent: JSON.stringify(res.campos, null, 2) }));
+  if (res.answers) blk('Classify (probabilidades)', el('pre', { textContent: JSON.stringify(res.answers, null, 2) }));
+  blk('Texto combinado (texto + texto de la imagen)', el('pre', { textContent: total || '(vacío)' }));
+}
+
+async function procesar() {
+  const texto = $('txt').value.trim(), file = $('img').files[0], out = $('goMsg');
+  out.className = 'msg'; out.textContent = '';
+  if (!texto && !file) { out.className = 'msg er'; out.textContent = 'Escribe un texto o adjunta una imagen.'; return; }
+  const reg = { fecha: new Date().toISOString(), texto_input: texto, tiene_imagen: !!file, texto_imagen: null, pensamiento: null, decision: null, accion: null, pasos_omitidos: [], modelos_elegidos: { ...uso } };
+  const om = (paso, motivo) => reg.pasos_omitidos.push({ paso, motivo });
+  const res = { campos: null, answers: null, mensaje: null };
+  let total = '';
+  $('go').disabled = true;
+  try {
+    if (file) {
+      const ocr = inst[id('ocr', uso.ocr)];
+      if (!ocr) om('OCR', `El modelo OCR elegido (${uso.ocr}) no está cargado en memoria`);
+      else {
+        out.textContent = 'Leyendo la imagen…';
+        try { reg.texto_imagen = ((await ocr.read(file)).text || '').trim(); }
+        catch (e) { om('OCR', 'Error: ' + msgErr(e)); }
+      }
+    } else om('OCR', 'No hay imagen adjunta');
+    total = [texto, reg.texto_imagen].filter(Boolean).join('\n');
+    const mx = cfg && Number(cfg.max_chars);
+    if (mx && total.length > mx) { om('Texto completo', `Truncado a ${mx} caracteres (max_chars)`); total = total.slice(0, mx); }
+    if (!cfg) om('Validación, classify y acción', 'No hay un JSON de configuración válido');
+    else {
+      const v = detectar(total, cfg); res.campos = v.campos;
+      const omitir = v.faltan.length > 0 && !!(cfg.si_faltan_obligatorios && cfg.si_faltan_obligatorios.omitir_classify);
+      if (omitir) om('Classify', 'Faltan campos obligatorios y el JSON indica omitir_classify');
+      else if (!cfg.classify || !Object.keys(cfg.classify).length) om('Classify', 'El JSON no tiene sección classify');
+      else {
+        const c = inst[id('classify', uso.classify)];
+        if (!c) om('Classify', `El modelo Classify elegido (${uso.classify}) no está cargado en memoria`);
+        else {
+          out.textContent = 'Clasificando…';
+          try { res.answers = (await c.classify({ state: total, questions: cfg.classify })).answers; }
+          catch (e) { om('Classify', 'Error: ' + msgErr(e)); }
+        }
+      }
+      const d = decidir(cfg, v.faltan, res.answers, omitir);
+      reg.decision = { accion: d.clave, motivo: d.motivo };
+      const a = cfg.acciones[d.clave];
+      try {
+        const r = FUNC[a.funcion]({ texto: textoAccion(cfg, d.clave, v.faltan), campos: v.campos });
+        reg.accion = { accion: d.clave, funcion: a.funcion, resultado: r }; res.mensaje = r.mensaje || null;
+      } catch (e) { om('Acción', `Error al ejecutar ${a.funcion}: ` + msgErr(e)); }
+      const ids = (x) => x.length ? x.join(', ') : 'ninguno';
+      const cl = res.answers && res.answers.intencion ? `${res.answers.intencion.choice}` : 'sin respuesta';
+      reg.pensamiento = {
+        resumen: `Detectados: ${ids(Object.keys(v.campos))}. Faltan: ${ids(v.faltan.map(f => f.id))}. Classify (intención): ${cl}. Decisión: ${d.clave}.`,
+        detectados: v.campos, faltantes: v.faltan.map(f => f.id), classify: res.answers
+      };
+    }
+  } catch (e) { om('Proceso', 'Error inesperado: ' + msgErr(e)); }
+  finally { $('go').disabled = false; }
+  const ok = guardarReg(reg);
+  mostrar(res, total, reg); pintarHist();
+  out.className = 'msg ' + (ok ? 'ok' : 'er');
+  out.textContent = ok ? 'Procesado y guardado en el histórico.' : 'El almacenamiento local está lleno: se borró la mitad del histórico antiguo.';
+}
+
+/* ---------- Arranque ---------- */
+pintarModelos();
+if (!window.isSecureContext || location.protocol === 'file:') {
+  const a = $('aviso'); a.hidden = false;
+  a.textContent = 'Estás en un archivo local. Algunos navegadores no permiten la caché ni la descarga de modelos desde file://. Si falla, sirve esta carpeta con un servidor local (por ejemplo "npx serve") o súbela a tu hosting.';
+}
+$('recheck').onclick = comprobar;
+$('cfgSave').onclick = guardarCfg;
+$('cfgEj').onclick = () => { $('cfg').value = JSON.stringify(EJEMPLO, null, 2); guardarCfg(); };
+$('cfgFile').onchange = async (e) => { const f = e.target.files[0]; if (f) { $('cfg').value = await f.text(); guardarCfg(); } };
+$('go').onclick = procesar;
+$('hExp').onclick = () => {
+  const b = new Blob([JSON.stringify(ls.get('rw_hist', []), null, 2)], { type: 'application/json' });
+  const a = el('a', { href: URL.createObjectURL(b), download: 'historico-runonweb.json' }); a.click(); URL.revokeObjectURL(a.href);
+};
+$('hClr').onclick = () => { if (confirm('¿Borrar todo el histórico?')) { ls.set('rw_hist', []); pintarHist(); } };
+$('cfg').value = JSON.stringify(ls.get('rw_cfg', EJEMPLO), null, 2);
+cfg = ls.get('rw_cfg', null);
+if (cfg && !cfg.classify) msgCfg('Este JSON guardado es de una versión anterior (sin classify). Pulsa "Cargar ejemplo" para usar el formato nuevo.', false);
+else if (cfg) msgCfg('Configuración cargada desde el almacenamiento local.', true); else guardarCfg();
+pintarHist(); comprobar();
+</script>
+</body>
+</html>
